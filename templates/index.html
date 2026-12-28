@@ -150,13 +150,28 @@
         demandes.forEach((demande) => {
           const item = document.createElement('article');
           item.className = 'demande-item';
-          item.innerHTML = `
-            <h3>${demande.name}</h3>
-            <p class="muted">Client : ${demande.owner}</p>
-            <p>Budget : ${demande.budget} €</p>
-            <p>Description : ${demande.description || 'À compléter'}</p>
-            <p>Statut : ${demande.status || 'PLANNED'}</p>
-          `;
+
+          const title = document.createElement('h3');
+          title.textContent = demande.name;
+          item.appendChild(title);
+
+          const client = document.createElement('p');
+          client.className = 'muted';
+          client.textContent = `Client : ${demande.owner}`;
+          item.appendChild(client);
+
+          const budget = document.createElement('p');
+          budget.textContent = `Budget : ${demande.budget} €`;
+          item.appendChild(budget);
+
+          const description = document.createElement('p');
+          description.textContent = `Description : ${demande.description || 'À compléter'}`;
+          item.appendChild(description);
+
+          const statut = document.createElement('p');
+          statut.textContent = `Statut : ${demande.status || 'PLANNED'}`;
+          item.appendChild(statut);
+
           list.appendChild(item);
         });
       }
