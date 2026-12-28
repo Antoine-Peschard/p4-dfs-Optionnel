@@ -108,7 +108,7 @@
             <input id="owner" name="owner" required />
 
             <label for="budget">Budget</label>
-            <input id="budget" name="budget" type="number" min="1" required />
+            <input id="budget" name="budget" type="number" min="1" step="0.01" required />
 
             <label for="description">Description</label>
             <textarea id="description" name="description" rows="3"></textarea>
@@ -136,6 +136,13 @@
       const list = document.getElementById('demande-list');
       const form = document.getElementById('demande-form');
       const message = document.getElementById('form-message');
+
+      // Maps API status codes to the labels shown in the UI
+      const statusLabels = {
+        PLANNED: 'Planifié',
+        IN_PROGRESS: 'En cours',
+        COMPLETED: 'Terminé',
+      };
 
       async function loadDemandes() {
         const response = await fetch('/api/demandes/');
@@ -169,7 +176,7 @@
           item.appendChild(description);
 
           const statut = document.createElement('p');
-          statut.textContent = `Statut : ${demande.status || 'PLANNED'}`;
+          statut.textContent = `Statut : ${statusLabels[demande.status]}`;
           item.appendChild(statut);
 
           list.appendChild(item);
@@ -181,18 +188,22 @@
         const payload = Object.fromEntries(new FormData(form).entries());
         payload.budget = Number(payload.budget);
 
-        const response = await fetch('/api/demandes/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        try {
+          const response = await fetch('/api/demandes/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
 
-        if (response.ok) {
-          form.reset();
-          loadDemandes();
-          message.textContent = 'Demande ajoutée avec succès.';
-        } else {
-          message.textContent = 'Erreur lors de l\'ajout de la demande.';
+          if (response.ok) {
+            form.reset();
+            loadDemandes();
+            message.textContent = 'Demande ajoutée avec succès.';
+          } else {
+            message.textContent = 'Erreur lors de l\'ajout de la demande.';
+          }
+        } catch (error) {
+            message.textContent = 'Impossible de contacter le serveur.';
         }
       });
 
