@@ -145,9 +145,21 @@
       };
 
       async function loadDemandes() {
+      let demandes;
+
+      try {
         const response = await fetch('/api/demandes/');
-        const demandes = await response.json();
-        list.innerHTML = '';
+        // Treat HTTP error statuses like network failures
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        demandes = await response.json();
+      } catch (error) {
+        list.textContent = 'Impossible de charger les demandes.';
+        return;
+      }
+
+list.innerHTML = '';
 
         if (!demandes.length) {
           list.innerHTML = '<p class="muted">Aucune demande pour le moment.</p>';
