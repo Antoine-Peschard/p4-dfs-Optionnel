@@ -15,6 +15,22 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 ```
+Sous Windows (invite de commandes), remplacer la ligne `source` par :
+
+```bat
+.venv\Scripts\activate
+```
+
+## Fonctionnalités
+
+- Créer une demande de rénovation
+- Filtrer les demandes par statut
+- Modifier le statut d'une demande
+- Supprimer une demande (administrateurs uniquement)
+
+Pour créer un compte administrateur : `python manage.py createsuperuser`, puis se connecter sur `/admin/`.
+
+Limite connue : le bouton « Supprimer » est visible par tous, mais la suppression est refusée aux utilisateurs non administrateurs.
 
 ## Lancement
 
@@ -50,6 +66,13 @@ python manage.py test
 | POST | `/api/demandes/` | Création d'une demande |
 | GET | `/api/demandes/{id}/` | Détail d'une demande |
 | PUT | `/api/demandes/{id}/` | Mise à jour d'une demande |
+| DELETE | `/api/demandes/{id}/` | Suppression d'une demande (administrateur) |
+
+## Conventions Git
+
+- Une branche par sujet : `feature/…`, `fix/…`, `docs/…`
+- Messages de commit en anglais, préfixés par `feat:`, `fix:` ou `docs:`
+- Fusion dans `main` par pull request
 
 ## Licence
 
