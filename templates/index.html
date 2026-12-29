@@ -108,7 +108,7 @@
             <input id="owner" name="owner" required />
 
             <label for="budget">Budget</label>
-            <input id="budget" name="budget" type="number" min="1" required />
+            <input id="budget" name="budget" type="number" min="1" step="0.01" required />
 
             <label for="description">Description</label>
             <textarea id="description" name="description" rows="3"></textarea>
@@ -137,10 +137,29 @@
       const form = document.getElementById('demande-form');
       const message = document.getElementById('form-message');
 
+      // Maps API status codes to the labels shown in the UI
+      const statusLabels = {
+        PLANNED: 'Planifié',
+        IN_PROGRESS: 'En cours',
+        COMPLETED: 'Terminé',
+      };
+
       async function loadDemandes() {
+      let demandes;
+
+      try {
         const response = await fetch('/api/demandes/');
-        const demandes = await response.json();
-        list.innerHTML = '';
+        // Treat HTTP error statuses like network failures
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        demandes = await response.json();
+      } catch (error) {
+        list.textContent = 'Impossible de charger les demandes.';
+        return;
+      }
+
+list.innerHTML = '';
 
         if (!demandes.length) {
           list.innerHTML = '<p class="muted">Aucune demande pour le moment.</p>';
@@ -150,13 +169,28 @@
         demandes.forEach((demande) => {
           const item = document.createElement('article');
           item.className = 'demande-item';
-          item.innerHTML = `
-            <h3>${demande.name}</h3>
-            <p class="muted">Client : ${demande.owner}</p>
-            <p>Budget : ${demande.budget} €</p>
-            <p>Description : ${demande.description || 'À compléter'}</p>
-            <p>Statut : ${demande.status || 'PLANNED'}</p>
-          `;
+
+          const title = document.createElement('h3');
+          title.textContent = demande.name;
+          item.appendChild(title);
+
+          const client = document.createElement('p');
+          client.className = 'muted';
+          client.textContent = `Client : ${demande.owner}`;
+          item.appendChild(client);
+
+          const budget = document.createElement('p');
+          budget.textContent = `Budget : ${demande.budget} €`;
+          item.appendChild(budget);
+
+          const description = document.createElement('p');
+          description.textContent = `Description : ${demande.description || 'À compléter'}`;
+          item.appendChild(description);
+
+          const statut = document.createElement('p');
+          statut.textContent = `Statut : ${statusLabels[demande.status]}`;
+          item.appendChild(statut);
+
           list.appendChild(item);
         });
       }
@@ -166,18 +200,22 @@
         const payload = Object.fromEntries(new FormData(form).entries());
         payload.budget = Number(payload.budget);
 
-        const response = await fetch('/api/demandes/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        try {
+          const response = await fetch('/api/demandes/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
 
-        if (response.ok) {
-          form.reset();
-          loadDemandes();
-          message.textContent = 'Demande ajoutée avec succès.';
-        } else {
-          message.textContent = 'Erreur lors de l\'ajout de la demande.';
+          if (response.ok) {
+            form.reset();
+            loadDemandes();
+            message.textContent = 'Demande ajoutée avec succès.';
+          } else {
+            message.textContent = 'Erreur lors de l\'ajout de la demande.';
+          }
+        } catch (error) {
+            message.textContent = 'Impossible de contacter le serveur.';
         }
       });
 
