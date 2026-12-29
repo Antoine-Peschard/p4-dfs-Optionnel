@@ -78,6 +78,8 @@
       }
       #status-filter { margin: 8px 0 16px; }
       .demande-item select { margin-top: 8px; }
+      .delete-button { margin-top: 8px; background: #9b1c1c; }
+      .delete-button:hover { background: #7a1515; }
       input:focus-visible,
       select:focus-visible,
       textarea:focus-visible,
@@ -214,6 +216,15 @@ list.innerHTML = '';
           statusSelect.addEventListener('change', () => updateStatus(demande, statusSelect.value));
           item.appendChild(statusSelect);
 
+          const deleteButton = document.createElement('button');
+          deleteButton.type = 'button';
+          deleteButton.className = 'delete-button';
+          deleteButton.textContent = 'Supprimer';
+          // Screen readers need to know which request this button deletes
+          deleteButton.setAttribute('aria-label', `Supprimer ${demande.name}`);
+          deleteButton.addEventListener('click', () => deleteDemande(demande));
+          item.appendChild(deleteButton);
+
           list.appendChild(item);
         });
       }
@@ -238,6 +249,29 @@ list.innerHTML = '';
       } catch (error) {
           message.textContent = 'Impossible de contacter le serveur.';
           return;
+        }
+      }
+
+      // Deletes a request after the user confirms
+      async function deleteDemande(demande) {
+        if (!confirm(`Supprimer la demande « ${demande.name} » ?`)) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/demandes/${demande.id}/`, {
+            method: 'DELETE',
+            headers: { 'X-CSRFToken': form.elements.csrfmiddlewaretoken.value }
+          });
+
+          message.textContent = response.ok
+            ? 'Demande supprimée.'
+            : 'Erreur lors de la suppression.';
+          await loadDemandes();
+          // The clicked button no longer exists: keep keyboard users near the list
+          filter.focus();
+        } catch (error) {
+          message.textContent = 'Impossible de contacter le serveur.';
         }
       }
 
