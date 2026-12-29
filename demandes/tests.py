@@ -2,6 +2,7 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from .models import Demande
+from django.contrib.auth.models import User
 
 
 class DemandeAPITests(APITestCase):
@@ -53,3 +54,19 @@ class DemandeAPITests(APITestCase):
         demande.refresh_from_db()
         self.assertEqual(demande.status, "IN_PROGRESS")
         self.assertEqual(demande.description, "Isolation par l'extérieur")
+        
+    def test_should_delete_demande_as_admin(self):
+        """A staff member can delete a request."""
+        admin = User.objects.create_user("admin", password="test-pass", is_staff=True)
+        self.client.force_authenticate(user=admin)
+        demande = Demande.objects.get(name="Isolation toiture")
+        response = self.client.delete(f"/api/demandes/{demande.id}/")
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Demande.objects.filter(id=demande.id).exists())
+
+    def test_should_refuse_delete_when_anonymous(self):
+        """An anonymous visitor cannot delete a request."""
+        demande = Demande.objects.get(name="Isolation toiture")
+        response = self.client.delete(f"/api/demandes/{demande.id}/")
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertTrue(Demande.objects.filter(id=demande.id).exists())
