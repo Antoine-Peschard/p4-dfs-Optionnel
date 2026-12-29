@@ -76,9 +76,8 @@
         background: #fbfdfb;
         overflow-wrap: anywhere;
       }
-      button:hover { background: var(--accent-dark); }
-      #status-filter { margin: 8px 0 16px; }   /* la nouvelle ligne */
-      .demande-list { display: grid; gap: 12px; }
+      #status-filter { margin: 8px 0 16px; }
+      .demande-item select { margin-top: 8px; }
       input:focus-visible,
       select:focus-visible,
       textarea:focus-visible,
@@ -201,12 +200,45 @@ list.innerHTML = '';
           description.textContent = `Description : ${demande.description || 'À compléter'}`;
           item.appendChild(description);
 
-          const statut = document.createElement('p');
-          statut.textContent = `Statut : ${statusLabels[demande.status]}`;
-          item.appendChild(statut);
+          const statusSelect = document.createElement('select');
+          // Accessible name for screen readers
+          statusSelect.setAttribute('aria-label', `Statut de ${demande.name}`);
+          Object.entries(statusLabels).forEach(([value, label]) => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = label;
+            statusSelect.appendChild(option);
+          });
+
+          statusSelect.value = demande.status;
+          statusSelect.addEventListener('change', () => updateStatus(demande, statusSelect.value));
+          item.appendChild(statusSelect);
 
           list.appendChild(item);
         });
+      }
+      
+      async function updateStatus(demande, newStatus) {
+        try {
+          const response = await fetch(`/api/demandes/${demande.id}/`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json',
+            'X-CSRFToken': form.elements.csrfmiddlewaretoken.value
+            },
+            body: JSON.stringify({...demande, status: newStatus})
+        });
+
+        if (response.ok) {
+          message.textContent = 'Statut mis à jour.';
+        } else {
+          message.textContent = 'Erreur lors de la modification du statut.'
+        }
+        
+        loadDemandes();
+      } catch (error) {
+          message.textContent = 'Impossible de contacter le serveur.';
+          return;
+        }
       }
 
       form.addEventListener('submit', async (event) => {
