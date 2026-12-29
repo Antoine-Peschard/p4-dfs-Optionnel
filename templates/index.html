@@ -76,6 +76,9 @@
         background: #fbfdfb;
         overflow-wrap: anywhere;
       }
+      button:hover { background: var(--accent-dark); }
+      #status-filter { margin: 8px 0 16px; }   /* la nouvelle ligne */
+      .demande-list { display: grid; gap: 12px; }
       input:focus-visible,
       select:focus-visible,
       textarea:focus-visible,
@@ -128,6 +131,13 @@
 
         <div class="card">
           <h2>Demandes récentes</h2>
+          <label for="status-filter">Filtrer</label>
+          <select id="status-filter" name="status-filter">
+            <option value="All">Tous</option>
+            <option value="PLANNED">Planifié</option>
+            <option value="IN_PROGRESS">En cours</option>
+            <option value="COMPLETED">Terminé</option>
+          </select>
           <div id="demande-list" class="demande-list" aria-live="polite"></div>
         </div>
       </main>
@@ -137,6 +147,7 @@
       const list = document.getElementById('demande-list');
       const form = document.getElementById('demande-form');
       const message = document.getElementById('form-message');
+      const filter = document.getElementById('status-filter');
 
       // Maps API status codes to the labels shown in the UI
       const statusLabels = {
@@ -162,12 +173,14 @@
 
 list.innerHTML = '';
 
-        if (!demandes.length) {
+        const visibleDemandes = demandes.filter((demande) => filter.value === 'All' || demande.status === filter.value);
+        
+        if (!visibleDemandes.length) {
           list.innerHTML = '<p class="muted">Aucune demande pour le moment.</p>';
           return;
         }
 
-        demandes.forEach((demande) => {
+        visibleDemandes.forEach((demande) => {
           const item = document.createElement('article');
           item.className = 'demande-item';
 
@@ -220,7 +233,7 @@ list.innerHTML = '';
             message.textContent = 'Impossible de contacter le serveur.';
         }
       });
-
+      filter.addEventListener('change', loadDemandes);
       loadDemandes();
     </script>
   </body>
