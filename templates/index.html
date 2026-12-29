@@ -101,6 +101,7 @@
         <div class="card">
           <h2>Créer une demande</h2>
           <form id="demande-form">
+            {% csrf_token %}
             <label for="name">Nom de la demande</label>
             <input id="name" name="name" required />
 
@@ -203,7 +204,8 @@ list.innerHTML = '';
         try {
           const response = await fetch('/api/demandes/', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json',
+            'X-CSRFToken': payload.csrfmiddlewaretoken},
             body: JSON.stringify(payload)
           });
 
